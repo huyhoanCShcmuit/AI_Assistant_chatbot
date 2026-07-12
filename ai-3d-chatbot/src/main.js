@@ -221,6 +221,51 @@ function animate() {
 }
 animate();
 
+// ===== SPEECH RECOGNITION (Speech-to-Text) =====
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.continuous = false;
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    document.getElementById('status').innerText = "🎤 Đang lắng nghe...";
+  };
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    const input = document.getElementById('chatInput');
+    if (input) {
+      input.value = transcript;
+      handleChat();
+    }
+  };
+
+  recognition.onerror = (event) => {
+    console.error("Speech recognition error", event.error);
+    document.getElementById('status').innerText = "Lỗi mic: " + event.error;
+  };
+
+  recognition.onend = () => {
+    document.getElementById('status').innerText = "Sẵn sàng!";
+  };
+}
+
+// Thêm sự kiện nút Mic nếu có trong UI
+document.getElementById('micBtn')?.addEventListener('click', () => {
+  if (recognition) {
+    try {
+      recognition.start();
+    } catch (e) {
+      console.warn("Speech recognition already running:", e);
+    }
+  } else {
+    alert("Trình duyệt không hỗ trợ Web Speech API.");
+  }
+});
+
 // ===== CHAT =====
 async function handleChat() {
   const input = document.getElementById('chatInput');
